@@ -43,7 +43,7 @@ def slug(name: str) -> str:
 
 def norm_key(value: Any) -> str:
     """Comparison key: alphanumerics only, lowercased."""
-    return re.sub(r"[^a-z0-9]", "", str(value if value is not None else ""), flags=re.I).lower()
+    return re.sub(r"[^a-z0-9]", "", str(value if value is not None else ""), flags=re.IGNORECASE).lower()
 
 
 def posix_path(p: Any) -> str:
@@ -51,12 +51,12 @@ def posix_path(p: Any) -> str:
 
 
 def stem_of(name: str) -> str:
-    return re.sub(r"\.[a-z0-9]+$", "", str(name), flags=re.I)
+    return re.sub(r"\.[a-z0-9]+$", "", str(name), flags=re.IGNORECASE)
 
 
 def text_slug(s: str) -> str:
     """Lowercase dash slug: 'Lecture 2_Bullwhip_2026' -> 'lecture2-bullwhip'."""
-    out = re.sub(r"^lecture[_\s]*(\d)", r"lecture\1", s, flags=re.I)
+    out = re.sub(r"^lecture[_\s]*(\d)", r"lecture\1", s, flags=re.IGNORECASE)
     out = re.sub(r"[^A-Za-z0-9]+", "-", out)
     out = re.sub(r"^-|-$", "", out)
     out = re.sub(r"-20\d\d$", "", out)

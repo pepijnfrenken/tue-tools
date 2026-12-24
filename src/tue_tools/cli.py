@@ -5,8 +5,8 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from tue_tools.auth import default_config_dir
 from tue_tools.canvas import CanvasClient, get_canvas_cookie_header, init_courses, sync_courses

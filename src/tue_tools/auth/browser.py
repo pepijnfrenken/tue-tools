@@ -9,8 +9,8 @@ import socket
 import subprocess
 import time
 import urllib.request
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator
 
 VALID_BROWSERS = ("auto", "obscura", "chromium")
 DEFAULT_OBSCURA_BUILD = Path("~/src/obscura/target/release/obscura").expanduser()
@@ -118,10 +118,8 @@ def open_browser(
                 yield (browser_obj, ctx, page, engine)
             finally:
                 if engine == "chromium":
-                    try:
+                    with contextlib.suppress(Exception):
                         browser_obj.close()
-                    except Exception:
-                        pass
     finally:
         if srv is not None:
             srv.terminate()

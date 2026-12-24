@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from .browser import open_browser
 from .creds import load_creds, totp
@@ -67,10 +69,8 @@ def entra_login(
             print(f"  browser engine: {engine}", file=sys.stderr)
         if on_page_setup is not None:
             on_page_setup(page, ctx)
-        try:
+        with contextlib.suppress(Exception):
             page.goto(start_url, wait_until=wait_until, timeout=30000)
-        except Exception:
-            pass
 
         acted: dict[str, str] = {}
         otp_step: int | None = None
@@ -136,30 +136,26 @@ def entra_login(
                         once("user", lambda: (fill("input[name=loginfmt]", user), click("#idSIButton9")))
             except SystemExit:
                 raise
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 - Playwright/Obscura raises diverse transient nav errors
                 # Re-check completion in case a navigation interrupted page.evaluate
-                try:
+                with contextlib.suppress(Exception):
                     done = is_done(page, ctx, {})
                     if done:
                         return done
-                except Exception:
-                    pass
                 if use_debug:
                     msg = str(exc).splitlines()[0] if str(exc) else exc.__class__.__name__
                     print("  tick error:", msg, file=sys.stderr)
             time.sleep(poll_interval)
 
         # Final check before failing
-        try:
+        with contextlib.suppress(Exception):
             done = is_done(page, ctx, {})
             if done:
                 return done
-        except Exception:
-            pass
 
         if use_debug:
             try:
                 print(page.evaluate("document.body.innerText"), file=sys.stderr)
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001
                 print("dump:", exc, file=sys.stderr)
         raise SystemExit(f"login did not finish; stuck at {page.url}")

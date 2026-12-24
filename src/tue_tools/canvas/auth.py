@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sys
@@ -65,11 +66,9 @@ def extract_cdp_cookies(page: Any, context: Any, domain_suffix: str = "tue.nl") 
             res = cdp.send("Network.getAllCookies")
             cookies = list(res.get("cookies") or [])
         finally:
-            try:
+            with contextlib.suppress(Exception):
                 cdp.detach()
-            except Exception:
-                pass
-    except Exception:
+    except Exception:  # noqa: BLE001 - fall back to Playwright context.cookies()
         cookies = None
 
     if cookies is None:
@@ -183,7 +182,7 @@ def headless_canvas_cookies(
                 loc = page.evaluate("() => ({ host: location.host, path: location.pathname })")
                 host = str(loc.get("host") or "").lower()
                 path = str(loc.get("path") or "")
-            except Exception:
+            except Exception:  # noqa: BLE001 - navigation may interrupt page.evaluate
                 return None
         if host != "canvas.tue.nl" or path.startswith("/login"):
             return None
